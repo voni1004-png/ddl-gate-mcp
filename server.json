@@ -1,0 +1,36 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.voni1004-png/ddl-gate-mcp",
+  "title": "ddl-gate MCP",
+  "description": "Offline SQL migration safety gate for AI agents: audit PostgreSQL, MySQL and SQLite migrations for destructive changes, table locks, non-idempotent statements, plan zero-downtime expand-contract rewrites, and compare schema evolution risk.",
+  "version": "0.1.0",
+  "websiteUrl": "https://github.com/voni1004-png/ddl-gate-mcp",
+  "repository": {
+    "url": "https://github.com/voni1004-png/ddl-gate-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "ddl-gate-mcp",
+      "version": "0.1.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "DDLGATE_ALLOWED_DIRS",
+          "description": "Optional OS-separated allow-list of folders the server may read (defaults to current working directory).",
+          "isRequired": false
+        },
+        {
+          "name": "DDLGATE_MAX_FILE_BYTES",
+          "description": "Optional size cap for input files in bytes (default and maximum 2097152).",
+          "isRequired": false
+        }
+      ]
+    }
+  ]
+}

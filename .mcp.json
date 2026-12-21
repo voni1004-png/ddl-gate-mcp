@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "ddl-gate": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/voni1004-png/ddl-gate-mcp.git",
+        "ddl-gate-mcp"
+      ],
+      "env": {
+        "DDLGATE_ALLOWED_DIRS": "."
+      }
+    }
+  }
+}

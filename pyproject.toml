@@ -1,0 +1,77 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ddl-gate-mcp"
+version = "0.1.0"
+description = "Offline MCP server and CLI that audits PostgreSQL, MySQL and SQLite migration SQL for destructive changes, table locks, non-idempotent statements and transaction mixing, plans zero-downtime expand-contract rewrites, and compares schema evolution risk between versions."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+  { name = "DG K" },
+]
+keywords = [
+  "mcp",
+  "sql",
+  "ddl",
+  "database-migration",
+  "postgresql",
+  "mysql",
+  "sqlite",
+  "schema-migration",
+  "static-analysis",
+  "ai-agents",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Database",
+  "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = [
+  "mcp>=1.2,<2",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+]
+
+[project.scripts]
+ddl-gate-mcp = "ddl_gate_mcp.server:main"
+ddl-gate = "ddl_gate_mcp.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/voni1004-png/ddl-gate-mcp"
+Repository = "https://github.com/voni1004-png/ddl-gate-mcp"
+Issues = "https://github.com/voni1004-png/ddl-gate-mcp/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ddl_gate_mcp"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/src",
+  "/tests",
+  "/skills",
+  "/README.md",
+  "/README.ko.md",
+  "/llms.txt",
+  "/server.json",
+  "/smithery.yaml",
+  "/mcp.json",
+  "/.mcp.json",
+  "/.github",
+  "/LICENSE",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

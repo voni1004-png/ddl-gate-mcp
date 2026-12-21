@@ -1,0 +1,52 @@
+# ddl-gate-mcp
+
+> Offline MCP server and CLI that audits PostgreSQL, MySQL and SQLite migration SQL for destructive changes, table locks, non-idempotent or irreversible statements and transaction mixing, plans zero-downtime expand-contract rewrites, and compares schema evolution risk between a baseline and a new migration. No DB driver, no DB connection, no SQL execution, no network.
+
+Registry name: io.github.voni1004-png/ddl-gate-mcp
+
+## Install / Run
+- MCP (stdio), from GitHub (works before PyPI publication): `uvx --from git+https://github.com/voni1004-png/ddl-gate-mcp.git ddl-gate-mcp`
+- CLI: `uvx --from git+https://github.com/voni1004-png/ddl-gate-mcp.git ddl-gate audit migrations/0003.sql --json`
+- PyPI (after publication): `uvx ddl-gate-mcp`
+- Runtime: Python >= 3.10; dependency: mcp SDK only. Inputs: .sql migration files or a directory of .sql files.
+
+## When an agent should call it
+- Right after generating a migration (Alembic, Prisma, Flyway, goose, Rails, Django SQL): `ddl_audit_migration` (destructive changes), `ddl_check_locks` (lock risk), `ddl_plan_safe_rewrite` (zero-downtime rewrite).
+- After merging migration branches or before release: `ddl_check_idempotency` and `ddl_diff_evolution` with the baseline schema or previous migration.
+
+## Recommended loop
+`ddl_audit_migration` -> `ddl_check_locks` -> `ddl_check_idempotency` -> `ddl_plan_safe_rewrite` -> fix -> `ddl_diff_evolution(base, head)`.
+
+## MCP Tools (5)
+1. `ddl_audit_migration(sql_path=null, sql_content=null, dialect="postgres", strict=false, verbose=false, max_issues=null)` - destructive/unsafe migration audit with 0-100 score.
+2. `ddl_check_locks(sql_path=null, sql_content=null, dialect="postgres", strict=false, verbose=false, max_issues=null)` - lock risk analysis with lock_report.
+3. `ddl_check_idempotency(sql_path=null, sql_content=null, dialect="postgres", strict=false, verbose=false, max_issues=null)` - re-run safety and irreversible changes.
+4. `ddl_plan_safe_rewrite(sql_path=null, sql_content=null, dialect="postgres", verbose=false, max_issues=null)` - expand-contract steps in data.plans.
+5. `ddl_diff_evolution(base_path=null, head_path=null, base_content=null, head_content=null, dialect="postgres", verbose=false, max_issues=null)` - INCREASED / UNCHANGED / DECREASED verdict and breaking/additive/neutral compatibility.
+
+`dialect`: `postgres` (default), `mysql`, `sqlite`, `auto`. Pass either `*_path` or `*_content` (not both). `sql_path` may be a file or a directory of .sql files. Paths are resolved inside `DDLGATE_ALLOWED_DIRS` (default: cwd).
+
+## CLI
+`ddl-gate audit [sql]`, `ddl-gate locks [sql]`, `ddl-gate idempotency [sql]`, `ddl-gate plan [sql]`, `ddl-gate diff BASE HEAD`, `ddl-gate serve`. Common flags: `--json`, `--verbose`, `--max-issues N`, `--strict`, `--dialect D`, `--allowed-dir DIR`. Exit codes: 0 = PASS/WARN, 1 = FAIL, 3 = input/security error.
+
+## Response envelope
+Every tool returns JSON with `schema_version`, `ok`, `tool`, `status` (PASS/WARN/FAIL), `summary` (headline, counts, score where applicable; diff adds verdict, compatibility, base_score, head_score), `issues[]` (`code`, `severity` CRITICAL/HIGH/MEDIUM/LOW/INFO, `location`, `message`, `fix_hint`), `data`, `next_action`, `truncated`. Default at most 20 issues; `verbose=true` or `max_issues` up to 200. Errors return `ok=false` with `error.code`.
+Status: FAIL if any CRITICAL/HIGH issue (or any MEDIUM/LOW with `strict=true`; INFO never fails); WARN if only MEDIUM/LOW; otherwise PASS. `ddl_plan_safe_rewrite` returns WARN when plans exist.
+
+## Issue code families
+- `DDLG_*` input, path and security errors (`DDLG_PATH_DENIED`, `DDLG_SYMLINK_BLOCKED`, `DDLG_SIZE_LIMIT`, `DDLG_PARSE_ERROR`, `DDLG_INPUT_INVALID`)
+- `DDL_*` findings, e.g. `DDL_DROP_TABLE`, `DDL_DROP_COLUMN`, `DDL_TRUNCATE`, `DDL_UNFILTERED_DML`, `DDL_ADD_NOT_NULL_NO_DEFAULT`, `DDL_TYPE_NARROWING`, `DDL_NON_TRANSACTIONAL_IN_TX`, `DDL_LOCK_PG`, `DDL_LOCK_MYSQL`, `DDL_LOCK_SQLITE`, `DDL_LOCK_TIMEOUT_MISSING`, `DDL_CREATE_WITHOUT_IF_NOT_EXISTS`, `DDL_IRREVERSIBLE_CHANGE`, `DDL_REWRITE_AVAILABLE`, `DDL_TARGET_MISSING_IN_BASE`
+
+## Security defaults
+- Fully offline static analysis; never loads DB drivers, connects to databases or executes SQL.
+- Paths confined to `DDLGATE_ALLOWED_DIRS`; `..`, symlinks/junctions, UNC, URLs, `~`, reserved names rejected.
+- File cap 2 MiB, 20,000 lines; token, parenthesis depth, comment nesting, statement and directory limits.
+- Zero-leak: SQL literals (strings, numbers, dollar-quoted bodies, comments, MySQL double-quoted strings) are never returned; parse errors show line numbers only; output sanitizer masks emails, token patterns and host absolute paths.
+
+## Limitations
+Heuristic static rules. Table sizes are unknown. Included files and ORM migration DSLs are not followed. Rewrite plans are templates with placeholders.
+
+## Links
+- Source: https://github.com/voni1004-png/ddl-gate-mcp
+- Skill: skills/ddl-gate/SKILL.md
+- License: MIT

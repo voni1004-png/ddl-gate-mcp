@@ -1,0 +1,21 @@
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    required: []
+    properties:
+      allowedDirs:
+        type: string
+        description: "Optional allow-list of folders the server may read, separated by the OS path separator (DDLGATE_ALLOWED_DIRS)."
+      maxFileBytes:
+        type: integer
+        description: "Optional size cap for input files in bytes (DDLGATE_MAX_FILE_BYTES; default and maximum 2097152)."
+  commandFunction: |-
+    (config) => ({
+      command: "uvx",
+      args: ["--from", "git+https://github.com/voni1004-png/ddl-gate-mcp.git", "ddl-gate-mcp"],
+      env: {
+        ...(config.allowedDirs ? { DDLGATE_ALLOWED_DIRS: config.allowedDirs } : {}),
+        ...(config.maxFileBytes ? { DDLGATE_MAX_FILE_BYTES: String(config.maxFileBytes) } : {})
+      }
+    })
