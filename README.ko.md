@@ -2,6 +2,8 @@
 
 [![Glama](https://glama.ai/mcp/servers/voni1004-png/ddl-gate-mcp/badges/score.svg)](https://glama.ai/mcp/servers/voni1004-png/ddl-gate-mcp)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-voni1004-png-ddl-gate-mcp-96a3e2b9/badge.svg)](https://www.tensorblock.co/mcp/servers/github-voni1004-png-ddl-gate-mcp-96a3e2b9)
+
 **SQL 마이그레이션 파일**(PostgreSQL·MySQL·SQLite)을 DB 드라이버 로드·DB 접속·SQL 실행·네트워크 없이 순수 Python 정적 토크나이저로 감사하는 MCP 서버 겸 CLI입니다. 파괴적 변경, 테이블 락 위험, 비멱등·롤백 불가 구문, 트랜잭션 혼용을 점검하고, 무중단 **Expand-Contract** 재작성 플랜을 만들며, 기준선 대비 신규 마이그레이션의 스키마 진화 리스크를 비교합니다.
 
 mcp-name: io.github.voni1004-png/ddl-gate-mcp

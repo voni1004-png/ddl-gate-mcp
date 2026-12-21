@@ -3,6 +3,8 @@
 [![smithery badge](https://smithery.ai/badge/ddl-gate-mcp)](https://smithery.ai/server/ddl-gate-mcp)
 [![Glama](https://glama.ai/mcp/servers/voni1004-png/ddl-gate-mcp/badges/score.svg)](https://glama.ai/mcp/servers/voni1004-png/ddl-gate-mcp)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-voni1004-png-ddl-gate-mcp-96a3e2b9/badge.svg)](https://www.tensorblock.co/mcp/servers/github-voni1004-png-ddl-gate-mcp-96a3e2b9)
+
 Offline MCP server and CLI that audits **SQL migration files** (PostgreSQL, MySQL, SQLite) for destructive changes, table-lock risks, non-idempotent or irreversible statements and transaction mixing, generates zero-downtime **expand-contract** rewrite plans, and compares schema-evolution risk between a baseline and a new migration. It never loads a database driver, never connects to a database, never executes SQL and never uses the network: everything is a pure-Python static tokenizer.
 
 mcp-name: io.github.voni1004-png/ddl-gate-mcp
